@@ -8,12 +8,30 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <vector>
 #include <unistd.h>
+#include <nlohmann/json.hpp>
 
 class WebServiceTest : public CppUnit::TestFixture {
     CPPUNIT_TEST_SUITE(WebServiceTest);
     CPPUNIT_TEST(testWebService);
     CPPUNIT_TEST_SUITE_END();
+
+private:
+    void checkFiles(httplib::Client& cli, httplib::Headers& headers, const std::vector<std::string>& expected) {
+            if (auto res = cli.Get("/files", headers)) {
+                    CPPUNIT_ASSERT_EQUAL(200, res->status);
+                    try {
+                        nlohmann::json data = nlohmann::json::parse(res->body);
+                        std::vector<std::string> flist = data.get<std::vector<std::string>>();
+                        CPPUNIT_ASSERT(flist == expected);
+                    } catch (const nlohmann::json::parse_error& e) {
+                        std::cerr << "JSON parse error: " << e.what() << std::endl;
+                    }
+                } else {
+                    CPPUNIT_FAIL("Request failed: " + httplib::to_string(res.error()));
+                }
+    }
 
 public:
     std::string read(const std::string& filename) {
@@ -81,6 +99,18 @@ public:
                 auto err = res.error();
                 CPPUNIT_FAIL(httplib::to_string(err));
             }
+
+            const httplib::MultipartFormData data3 = { "uploaded_file", "abcde", "abcde.txt", "text/plain" };
+            const httplib::MultipartFormDataItems items3 = {data3};
+            if (auto res = cli.Post("/upload", headers, items3)) {
+                CPPUNIT_ASSERT_EQUAL(303, res->status);
+            } else {
+                auto err = res.error();
+                CPPUNIT_FAIL(httplib::to_string(err));
+            }
+
+            std::vector<std::string> expected = {"abcd.txt", "abcde.txt"};
+            checkFiles(cli, headers, expected);
 
             const httplib::MultipartFormData data2 = { "uploaded_file", "abcd", "../../abcd.txt", "text/plain" };
             const httplib::MultipartFormDataItems items2 = {data2};

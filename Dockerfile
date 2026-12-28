@@ -1,7 +1,7 @@
 FROM postgres:17
 LABEL authors="cookj"
 RUN apt-get update \
-    && apt-get install -y g++ libpqxx-dev libcpp-httplib-dev make libcppunit-dev
+    && apt-get install -y g++ libpqxx-dev libcpp-httplib-dev make libcppunit-dev nlohmann-json3-dev
 WORKDIR /app
 COPY . .
 

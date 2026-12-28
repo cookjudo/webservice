@@ -112,6 +112,24 @@ public:
             std::vector<std::string> expected = {"abcd.txt", "abcde.txt"};
             checkFiles(cli, headers, expected);
 
+            const httplib::MultipartFormData data4 = { "uploaded_file", "ZYX", "abcde.txt", "text/plain" };
+            const httplib::MultipartFormData data5 = { "overwrite", "true", "", "" };
+            const httplib::MultipartFormDataItems items4 = {data4, data5};
+            if (auto res = cli.Post("/upload", headers, items4)) {
+                CPPUNIT_ASSERT_EQUAL(303, res->status);
+            } else {
+                auto err = res.error();
+                CPPUNIT_FAIL(httplib::to_string(err));
+            }
+
+            std::vector<std::string> expected3 = {"abcd.txt", "abcde.txt"};
+            checkFiles(cli, headers, expected3);
+
+            if (auto res = cli.Get("/download?f=abcde.txt", headers)) {
+                CPPUNIT_ASSERT_EQUAL(200, res->status);
+                CPPUNIT_ASSERT_EQUAL(std::string("ZYX"), std::string(res->body.data()));
+            }
+
             const httplib::MultipartFormData data2 = { "uploaded_file", "abcd", "../../abcd.txt", "text/plain" };
             const httplib::MultipartFormDataItems items2 = {data2};
             if (auto res = cli.Post("/upload", headers, items2)) {
@@ -157,6 +175,22 @@ public:
                 CPPUNIT_ASSERT_EQUAL(true, session_id.empty());
             } else {
                 CPPUNIT_FAIL("Sign out failed.");
+            }
+            if (auto res = cli.Post("/signin", params)) {
+                CPPUNIT_ASSERT_EQUAL(303, res->status);
+                if (res->has_header("Set-Cookie")) {
+                    std::string cookie_header = res->get_header_value("Set-Cookie");
+                    std::string target = "SESSION_ID=";
+                    size_t start = cookie_header.find(target);
+                    if (start != std::string::npos) {
+                        start += target.length();
+                        size_t end = cookie_header.find(';', start);
+                        session_id = cookie_header.substr(start, end - start);
+                    }
+                }
+                CPPUNIT_ASSERT_EQUAL(false, session_id.empty());
+            } else {
+                CPPUNIT_FAIL("Sign in failed.");
             }
             kill(pid, SIGTERM);
         }

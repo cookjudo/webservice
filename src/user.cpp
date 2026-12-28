@@ -45,7 +45,7 @@ User::User(const std::string session_id) {
 
 bool User::checkPassword() {
     pqxx::work txn(conn);
-    const auto user = txn.exec("SELECT username, password FROM users WHERE user_id = ($1);", pqxx::params(user_id));
+    const auto user = txn.exec("SELECT username, password FROM users WHERE username = ($1);", pqxx::params(username));
     if (!user.empty()) {
         if (username == user[0]["username"].as<std::string>() && password == user[0]["password"].as<std::string>()) {
             return true;

@@ -41,10 +41,13 @@ void Files::upload_file(const httplib::Request& req) {
     if (!req.has_file("uploaded_file")) {
         throw std::runtime_error("No file uploaded.");
     }
+    bool overwrite = req.has_file("overwrite");
     const auto& file = req.get_file_value("uploaded_file");
     std::filesystem::path p = file.filename;
     if (p.filename().string() != file.filename) throw std::runtime_error("Relative paths not allowed.");
-    std::ofstream ofs("./userimages/" + user_id + "/" + file.filename, std::ios::binary);
+    const std::string fpath = "./userimages/" + user_id + "/" + file.filename;
+    if (std::filesystem::exists(fpath) && !overwrite) throw std::runtime_error("File with same name exists.");
+    std::ofstream ofs(fpath, std::ios::binary);
     ofs.write(file.content.data(), file.content.size());
     ofs.close();
 }

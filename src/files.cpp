@@ -71,6 +71,16 @@ void Files::update_file() {
 
 }
 
-void Files::delete_file() {
+void Files::delete_file(const std::string& fname) {
+    std::filesystem::path p = fname;
+    if (p.filename().string() != fname) throw std::runtime_error("Relative paths not allowed.");
+    std::filesystem::path file_path = "./userimages/" + user_id + "/" + fname;
 
+    try {
+        if (!std::filesystem::remove(file_path)) {
+            throw std::runtime_error("File not found.");
+        }
+    } catch (const std::filesystem::filesystem_error& e) {
+        throw std::runtime_error(std::string("Error: ") + e.what());
+    }
 }

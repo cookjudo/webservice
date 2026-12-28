@@ -13,7 +13,7 @@ class Files {
         void upload_file(const httplib::Request& req);
         std::string download_file(const std::string& fname);
         void update_file();
-        void delete_file();
+        void delete_file(const std::string& fname);
 };
 
 #endif

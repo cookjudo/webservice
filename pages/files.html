@@ -31,8 +31,15 @@
                 const a = document.createElement("a");
                 a.href = `/download?f=${item}`;
                 a.textContent = `${item}`;
+                a.style.marginRight = '16px';
 
                 li.appendChild(a);
+
+                const b = document.createElement("a");
+                b.href = `/delete?f=${item}`;
+                b.textContent = `delete`;
+
+                li.appendChild(b);
 
                 listContainer.appendChild(li);
             });

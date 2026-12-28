@@ -130,6 +130,17 @@ public:
                 CPPUNIT_ASSERT_EQUAL(500, res->status);
             }
 
+            if (auto res = cli.Get("/delete?f=abcd.txt", headers)) {
+                CPPUNIT_ASSERT_EQUAL(303, res->status);
+            }
+
+            std::vector<std::string> expected2 = { "abcde.txt"};
+            checkFiles(cli, headers, expected2);
+
+            if (auto res = cli.Get("/delete?f=../../Makefile", headers)) {
+                CPPUNIT_ASSERT_EQUAL(500, res->status);
+            }
+
             if (auto res = cli.Get("/signout", headers)) {
                 CPPUNIT_ASSERT_EQUAL(303, res->status);
                 std::string session_id;

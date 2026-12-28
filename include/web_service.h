@@ -11,6 +11,7 @@ class WebService {
         void listFiles(const httplib::Request& req, httplib::Response& res);
         void upload(const httplib::Request& req, httplib::Response& res);
         void download(const httplib::Request& req, httplib::Response& res);
+        void deleteFile(const httplib::Request& req, httplib::Response& res);
         void signOut(const httplib::Request& req, httplib::Response& res);
     public:
         void run();

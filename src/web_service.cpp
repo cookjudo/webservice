@@ -72,6 +72,17 @@ void WebService::download(const httplib::Request& req, httplib::Response& res) {
     res.set_content(filecontent, "application/octet-stream");
 }
 
+void WebService::deleteFile(const httplib::Request& req, httplib::Response& res) {
+    Session session(req);
+    Files user_files(session.getUserID());
+    if (!req.has_param("f")) {
+        throw std::runtime_error("Missing filename parameter.");
+    }
+    const std::string filename = req.get_param_value("f");
+    user_files.delete_file(filename);
+    res.set_redirect("/pages/files.html", 303);
+}
+
 void WebService::signOut(const httplib::Request& req, httplib::Response& res) {
     Session session(req);
     session.deleteSession();
@@ -93,6 +104,7 @@ void WebService::run() {
     server.Get("/files", (httplib::Server::Handler) std::bind(&WebService::listFiles, this, std::placeholders::_1, std::placeholders::_2));
     server.Post("/upload", (httplib::Server::Handler) std::bind(&WebService::upload, this, std::placeholders::_1, std::placeholders::_2));
     server.Get("/download", (httplib::Server::Handler) std::bind(&WebService::download, this, std::placeholders::_1, std::placeholders::_2));
+    server.Get("/delete", (httplib::Server::Handler) std::bind(&WebService::deleteFile, this, std::placeholders::_1, std::placeholders::_2));
     server.Get("/signout", (httplib::Server::Handler) std::bind(&WebService::signOut, this, std::placeholders::_1, std::placeholders::_2));
 
     server.listen("0.0.0.0", 3000);

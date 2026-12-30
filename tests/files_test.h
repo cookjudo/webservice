@@ -17,7 +17,11 @@ class FilesTest : public CppUnit::TestFixture {
 
 public:
     void setUp() override {
-
+        Files user_one("012345", true);
+        for (const auto& str : user_one.list_files()) {
+            user_one.delete_file(str);
+        }
+        CPPUNIT_ASSERT_EQUAL(true, user_one.list_files().empty());
     }
 
     void tearDown() override {

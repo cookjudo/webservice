@@ -71,7 +71,7 @@ public:
             };
             std::string session_id;
             if (auto res = cli.Post("/signup", params)) {
-                CPPUNIT_ASSERT_EQUAL(303, res->status);
+                CPPUNIT_ASSERT_EQUAL(200, res->status);
                 if (res->has_header("Set-Cookie")) {
                     std::string cookie_header = res->get_header_value("Set-Cookie");
                     std::string target = "SESSION_ID=";
@@ -94,7 +94,7 @@ public:
             const httplib::MultipartFormData data = { "uploaded_file", "abcd", "abcd.txt", "text/plain" };
             const httplib::MultipartFormDataItems items = {data};
             if (auto res = cli.Post("/upload", headers, items)) {
-                CPPUNIT_ASSERT_EQUAL(303, res->status);
+                CPPUNIT_ASSERT_EQUAL(200, res->status);
             } else {
                 auto err = res.error();
                 CPPUNIT_FAIL(httplib::to_string(err));
@@ -103,7 +103,7 @@ public:
             const httplib::MultipartFormData data3 = { "uploaded_file", "abcde", "abcde.txt", "text/plain" };
             const httplib::MultipartFormDataItems items3 = {data3};
             if (auto res = cli.Post("/upload", headers, items3)) {
-                CPPUNIT_ASSERT_EQUAL(303, res->status);
+                CPPUNIT_ASSERT_EQUAL(200, res->status);
             } else {
                 auto err = res.error();
                 CPPUNIT_FAIL(httplib::to_string(err));
@@ -116,7 +116,7 @@ public:
             const httplib::MultipartFormData data5 = { "overwrite", "true", "", "" };
             const httplib::MultipartFormDataItems items4 = {data4, data5};
             if (auto res = cli.Post("/upload", headers, items4)) {
-                CPPUNIT_ASSERT_EQUAL(303, res->status);
+                CPPUNIT_ASSERT_EQUAL(200, res->status);
             } else {
                 auto err = res.error();
                 CPPUNIT_FAIL(httplib::to_string(err));
@@ -149,7 +149,7 @@ public:
             }
 
             if (auto res = cli.Get("/delete?f=abcd.txt", headers)) {
-                CPPUNIT_ASSERT_EQUAL(303, res->status);
+                CPPUNIT_ASSERT_EQUAL(200, res->status);
             }
 
             std::vector<std::string> expected2 = { "abcde.txt"};
@@ -160,7 +160,7 @@ public:
             }
 
             if (auto res = cli.Get("/signout", headers)) {
-                CPPUNIT_ASSERT_EQUAL(303, res->status);
+                CPPUNIT_ASSERT_EQUAL(200, res->status);
                 std::string session_id;
                 if (res->has_header("Set-Cookie")) {
                     std::string cookie_header = res->get_header_value("Set-Cookie");
@@ -177,7 +177,7 @@ public:
                 CPPUNIT_FAIL("Sign out failed.");
             }
             if (auto res = cli.Post("/signin", params)) {
-                CPPUNIT_ASSERT_EQUAL(303, res->status);
+                CPPUNIT_ASSERT_EQUAL(200, res->status);
                 if (res->has_header("Set-Cookie")) {
                     std::string cookie_header = res->get_header_value("Set-Cookie");
                     std::string target = "SESSION_ID=";

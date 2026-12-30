@@ -76,6 +76,8 @@ make test
 
 docker run -it myimage -p 3000:3000 &emsp; #start a container using the image and expose port 3000
 
+docker run -it -p 3000:3000 -v C:\Users\cookj\projects\webservice:/app myimage
+
 <inside_container> su postgres /usr/local/bin/docker-entrypoint.sh postgres & &emsp; #start postgres database
 
 <inside_container> ./bin/server &emsp; #run http server

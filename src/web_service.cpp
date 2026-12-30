@@ -23,14 +23,12 @@ void WebService::signUp(const httplib::Request& req, httplib::Response& res) {
     Files user_files(user.getUserID(), true);
     Session session(user.getUserID());
     res.set_header("Set-Cookie", "SESSION_ID=" + session.getSession() + "; Path=/; HttpOnly");
-    res.set_redirect("/pages/files.html", 303);
 }
 
 void WebService::signIn(const httplib::Request& req, httplib::Response& res) {
     User user(req);
     Session session(user.getUserID());
     res.set_header("Set-Cookie", "SESSION_ID=" + session.getSession() + "; Path=/; HttpOnly");
-    res.set_redirect("/pages/files.html", 303);
 }
 
 void WebService::listFiles(const httplib::Request& req, httplib::Response& res) {
@@ -57,7 +55,6 @@ void WebService::upload(const httplib::Request& req, httplib::Response& res) {
     Session session(req);
     Files user_files(session.getUserID());
     user_files.upload_file(req);
-    res.set_redirect("/pages/files.html", 303);
 }
 
 void WebService::download(const httplib::Request& req, httplib::Response& res) {
@@ -80,14 +77,12 @@ void WebService::deleteFile(const httplib::Request& req, httplib::Response& res)
     }
     const std::string filename = req.get_param_value("f");
     user_files.delete_file(filename);
-    res.set_redirect("/pages/files.html", 303);
 }
 
 void WebService::signOut(const httplib::Request& req, httplib::Response& res) {
     Session session(req);
     session.deleteSession();
     res.set_header("Set-Cookie", "SESSION_ID=; Path=/; HttpOnly");
-    res.set_redirect("/pages/home.html", 303);
 }
 
 void WebService::run() {
@@ -97,8 +92,7 @@ void WebService::run() {
     txn.commit();
     httplib::Server server;
 
-    server.set_mount_point("/pages", "./pages");
-
+    server.set_mount_point("/", "./pages");
     server.Post("/signup", (httplib::Server::Handler) std::bind(&WebService::signUp, this, std::placeholders::_1, std::placeholders::_2));
     server.Post("/signin", (httplib::Server::Handler) std::bind(&WebService::signIn, this, std::placeholders::_1, std::placeholders::_2));
     server.Get("/files", (httplib::Server::Handler) std::bind(&WebService::listFiles, this, std::placeholders::_1, std::placeholders::_2));
